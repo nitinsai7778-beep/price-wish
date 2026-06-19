@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceWise AI - Order Product</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #111827;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .nav button {
+            padding: 10px 15px;
+            margin-left: 10px;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .nav button:hover {
+            background: #1d4ed8;
+        }
+
+        .hero {
+            margin: 20px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+        }
+
+        .hero h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .offer-box {
+            background: #16a34a;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .offer-box h2 {
+            margin-bottom: 10px;
+        }
+
+        .best-deal {
+            background: #334155;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .order-box {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .order-box h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            background: #334155;
+            color: white;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: #2563eb;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 25px;
+            background: #16a34a;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .thankyou {
+            margin-top: 20px;
+            background: #2563eb;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">🛒 PriceWise AI</div>
+        <div class="nav">
+            <button onclick="location.href='compare.html'">Compare</button>
+            <button onclick="location.href='order.html'">Order</button>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>📦 Place Your Order</h1>
+        <p>Complete your order and enjoy the best deal.</p>
+    </div>
+
+    <div class="container">
+        <div class="offer-box">
+            <h2>🎁 Available Offers</h2>
+            <p>FIRST50 → 50% OFF on First Order</p>
+            <p>SAVE10 → 10% OFF</p>
+            <p>WELCOME20 → 20% OFF</p>
+        </div>
+
+        <div class="best-deal">
+            <h2>🏆 Best Deal Selected</h2>
+            <p>You found the best price using PriceWise AI. Complete your details below to place the order.</p>
+        </div>
+
+        <div class="order-box">
+            <h2>📝 Complete Your Order</h2>
+            
+            <input type="text" id="customer" placeholder="Customer Name">
+            <input type="tel" id="phone" placeholder="Phone Number">
+            <input type="text" id="address" placeholder="Delivery Address">
+            
+            <input type="text" id="product" placeholder="Product Name">
+            <input type="number" id="quantity" placeholder="Quantity" value="1">
+            <input type="number" id="price" placeholder="Price Per Product">
+            
+            <input type="text" id="coupon" placeholder="Coupon Code (Optional)">
+
+            <select id="payment">
+                <option value="">Select Payment Method</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+            </select>
+
+            <button onclick="placeOrder()">✅ Confirm Order</button>
+
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        PriceWise AI © 2026
+    </div>
+
+    <script>
+        // Runs automatically when the checkout page loads
+        window.onload = function() {
+            checkTransferredProductData();
+        };
+
+        // Reads ONLY the data passed down from compare.html
+        function checkTransferredProductData() {
+            const savedProductName = localStorage.getItem("selectedProductName");
+            const savedProductPrice = localStorage.getItem("selectedProductPrice");
+
+            if (savedProductName && savedProductPrice) {
+                document.getElementById("product").value = savedProductName;
+                document.getElementById("price").value = savedProductPrice;
+                
+                // Clear the transient data after loading it into the inputs
+                localStorage.removeItem("selectedProductName");
+                localStorage.removeItem("selectedProductPrice");
+            }
+        }
+
+        function placeOrder() {
+            let customer = document.getElementById("customer").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let address = document.getElementById("address").value.trim();
+            let product = document.getElementById("product").value.trim();
+            let quantity = Number(document.getElementById("quantity").value);
+            let price = Number(document.getElementById("price").value);
+            let coupon = document.getElementById("coupon").value.trim().toUpperCase();
+            let payment = document.getElementById("payment").value;
+
+            // Enforce that all user fields must be manually filled out
+            if (customer === "" || phone === "" || address === "" || product === "" || quantity <= 0 || price <= 0 || payment === "") {
+                alert("Please fill all required fields");
+                return;
+            }
+
+            let total = quantity * price;
+            let discount = 0;
+
+            if (coupon === "FIRST50") {
+                discount = total * 0.50;
+            } else if (coupon === "SAVE10") {
+                discount = total * 0.10;
+            } else if (coupon === "WELCOME20") {
+                discount = total * 0.20;
+            }
+
+            let finalPrice = total - discount;
+
+            let today = new Date();
+            let deliveryDate = new Date();
+            deliveryDate.setDate(today.getDate() + 3);
+            let delivery = deliveryDate.toLocaleDateString();
+
+            let result = document.getElementById("result");
+            result.style.display = "block";
+
+            // Outputs confirmation column showing the exact Name & Phone Number typed by the user
+            result.innerHTML = `
+                <h2>✅ Order Confirmed</h2>
+                <br>
+                <p><strong>Customer Name:</strong> ${customer}</p>
+                <p><strong>Phone Number:</strong> ${phone}</p>
+                <p><strong>Product:</strong> ${product}</p>
+                <p><strong>Quantity:</strong> ${quantity}</p>
+                <p><strong>Address:</strong> ${address}</p>
+                <p><strong>Payment Method:</strong> ${payment}</p>
+                <br>
+                <p><strong>Total Price:</strong> ₹${total}</p>
+                <p><strong>Discount:</strong> ₹${discount}</p>
+                <p><strong>Final Price:</strong> ₹${finalPrice}</p>
+                <br>
+                <p>🚚 <strong>Expected Delivery:</strong> ${delivery}</p>
+                <p>📦 <strong>Order Status:</strong> Processing</p>
+
+                <div class="thankyou">
+                    <h2>🎉 Thank You For Shopping With PriceWise AI</h2>
+                    <p>Your order has been successfully placed.</p>
+                    <p>Visit PriceWise AI again to compare prices, discover the best deals, and save more money.</p>
+                    <p>💙 Happy Shopping!</p>
+                </div>
+            `;
+        }
+    </script>
+
+</body>
+</html>

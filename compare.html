@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceWise AI - Compare Products</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #111827;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .nav button {
+            padding: 10px 15px;
+            margin-left: 10px;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .nav button:hover {
+            background: #1d4ed8;
+        }
+
+        .hero {
+            margin: 20px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .search-box {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+        }
+
+        .search-box h2 {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            background: #334155;
+            color: white;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-btn {
+            margin-top: 15px;
+            padding: 14px 25px;
+            background: #2563eb;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .search-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .product-card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .product-image {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .card h2 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .table-box {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2563eb;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            background: #16a34a;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 18px;
+            display: none;
+        }
+
+        .order-btn {
+            display: none;
+            margin: 20px auto;
+            padding: 15px 35px;
+            background: #22c55e;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .order-btn:hover {
+            background: #16a34a;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">🚀 PriceWise AI</div>
+        <div class="nav">
+            <button onclick="location.href='compare.html'">Compare</button>
+            <button onclick="location.href='order.html'">Order</button>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>🔍 Compare Product Prices</h1>
+        <p>Find the Best Deal Instantly</p>
+    </div>
+
+    <div class="container">
+        <div class="search-box">
+            <h2>Search Product</h2>
+            <input type="text" id="productInput" placeholder="Enter product name (iphone, samsung, hp...)">
+            <button class="search-btn" onclick="compareProduct()">Compare Price</button>
+        </div>
+
+        <div id="compareSection" style="display:none;">
+            <div class="product-card">
+                <div class="product-image">📦</div>
+                <h2 id="productName"></h2>
+            </div>
+
+            <div class="stats">
+                <div class="card">
+                    <h2 id="lowestPrice">₹0</h2>
+                    <p>Lowest Price</p>
+                </div>
+                <div class="card">
+                    <h2 id="highestPrice">₹0</h2>
+                    <p>Highest Price</p>
+                </div>
+                <div class="card">
+                    <h2 id="averagePrice">₹0</h2>
+                    <p>Average Price</p>
+                </div>
+            </div>
+
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Shop</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTable"></tbody>
+                </table>
+            </div>
+
+            <div class="result-box" id="resultBox"></div>
+
+            <div style="text-align:center;">
+                <button id="orderBtn" class="order-btn" onclick="navigateToOrder()">🛒 Order Best Deal Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        PriceWise AI © 2026
+    </div>
+
+    <script>
+        const products = {
+            "iPhone 15": [
+                { shop: "Croma", price: 69999 },
+                { shop: "Reliance Digital", price: 70999 },
+                { shop: "Poorvika", price: 71999 }
+            ],
+            "Samsung Galaxy A55": [
+                { shop: "Reliance Digital", price: 34999 },
+                { shop: "Croma", price: 35999 },
+                { shop: "Poorvika", price: 36999 }
+            ],
+            "HP Laptop 15s": [
+                { shop: "HP Store", price: 52000 },
+                { shop: "Reliance Digital", price: 53500 },
+                { shop: "Croma", price: 54000 }
+            ],
+            "Dell Inspiron Laptop": [
+                { shop: "Dell Store", price: 58999 },
+                { shop: "Croma", price: 59999 },
+                { shop: "Reliance Digital", price: 60999 }
+            ]
+        };
+
+        // Variable to temporarily hold onto discovered best deal info globally within script scope
+        let currentBestDeal = null;
+
+        function compareProduct() {
+            let searchText = document.getElementById("productInput").value.trim().toLowerCase();
+
+            if (searchText === "") {
+                alert("Please enter a product name");
+                return;
+            }
+
+            let matchedProduct = null;
+            for (let productName in products) {
+                if (productName.toLowerCase().includes(searchText)) {
+                    matchedProduct = productName;
+                    break;
+                }
+            }
+
+            if (!matchedProduct) {
+                alert("Product Not Found");
+                return;
+            }
+
+            let data = products[matchedProduct];
+            let prices = data.map(item => item.price);
+
+            let low = Math.min(...prices);
+            let high = Math.max(...prices);
+            let avg = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+
+            document.getElementById("compareSection").style.display = "block";
+            document.getElementById("productName").innerHTML = matchedProduct;
+            document.getElementById("lowestPrice").innerHTML = "₹" + low;
+            document.getElementById("highestPrice").innerHTML = "₹" + high;
+            document.getElementById("averagePrice").innerHTML = "₹" + avg;
+
+            let html = "";
+            data.forEach(item => {
+                let status = "🟡 Good";
+                if (item.price === low) status = "🟢 Best";
+                if (item.price === high) status = "🔴 High";
+
+                html += `
+                <tr>
+                    <td>${item.shop}</td>
+                    <td>₹${item.price}</td>
+                    <td>${status}</td>
+                </tr>`;
+            });
+
+            document.getElementById("priceTable").innerHTML = html;
+
+            let bestShop = data.find(item => item.price === low);
+            
+            // Save search selection details dynamically into memory
+            currentBestDeal = {
+                name: matchedProduct,
+                price: bestShop.price
+            };
+
+            document.getElementById("resultBox").style.display = "block";
+            document.getElementById("resultBox").innerHTML = `
+                🏆 <b>Best Deal Found</b><br><br>
+                Shop: ${bestShop.shop}<br>
+                Price: ₹${bestShop.price}<br>
+                You Save: ₹${high - low}
+            `;
+
+            document.getElementById("orderBtn").style.display = "inline-block";
+        }
+
+        // Pass selected deal payload downstream to order form via localStorage standard browser keys
+        function navigateToOrder() {
+            if (currentBestDeal) {
+                localStorage.setItem("selectedProductName", currentBestDeal.name);
+                localStorage.setItem("selectedProductPrice", currentBestDeal.price);
+            }
+            window.location.href = 'order.html';
+        }
+    </script>
+
+</body>
+</html>
